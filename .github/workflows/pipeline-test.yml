@@ -3,11 +3,18 @@ on:
   workflow_dispatch:
 jobs:
   performance-test:
+    strategy:
+      matrix:
+        job_id: [1, 2, 3, 4, 5]
+
     runs-on: ubuntu-latest
+
     steps:
-      - name: Strat the pipeline
-        run: echo "pipeline started"
-      - name: Simulate Pipeline Workload
+      - name: Start Pipeline
+        run: echo "Pipeline ${{ matrix.job_id }} started"
+
+      - name: Simulate Workload
         run: sleep 60
-      - name: end pipeline
-        run: echo "pipeline ended"
+
+      - name: Complete Pipeline
+        run: echo "Pipeline ${{ matrix.job_id }} completed"
