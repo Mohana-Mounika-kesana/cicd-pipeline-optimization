@@ -1,20 +1,112 @@
-name:  CI Pipeline Performance Test
+name: Optimized CI Pipeline
+
 on:
   workflow_dispatch:
+    inputs:
+      workload:
+        description: "Select workload to test"
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - build
+          - test
+          - security
+
+  schedule:
+    # 4:30 PM IST - Critical Builds
+    - cron: '0 11 * * 1-5'
+
+    # 4:50 PM IST - Automated Tests
+    - cron: '20 11 * * 1-5'
+
+    # 5:10 PM IST - Security Scan
+    - cron: '40 11 * * 1-5'
+
+permissions:
+  contents: read
+
 jobs:
-  performance-test:
+
+  # JOB 1: CRITICAL BUILDS
+  critical-build:
+    if: >-
+      (github.event_name == 'schedule' &&
+       github.event.schedule == '0 11 * * 1-5') ||
+      (github.event_name == 'workflow_dispatch' &&
+       (inputs.workload == 'all' || inputs.workload == 'build'))
+
+    runs-on: ubuntu-latest
+
     strategy:
+      max-parallel: 10
       matrix:
-        job_id: [1, 2, 3, 4, 5]
+        job_id: [1, 2]
+
+    steps:
+      - name: Start Build
+        run: |
+          echo "Critical Build ${{ matrix.job_id }} started"
+          date -u
+
+      - name: Simulate Build
+        run: sleep 60
+
+      - name: Complete Build
+        run: |
+          echo "Critical Build ${{ matrix.job_id }} completed"
+          date -u
+
+  # JOB 2: AUTOMATED TESTS
+  automated-tests:
+    if: >-
+      (github.event_name == 'schedule' &&
+       github.event.schedule == '20 11 * * 1-5') ||
+      (github.event_name == 'workflow_dispatch' &&
+       (inputs.workload == 'all' || inputs.workload == 'test'))
+
+    runs-on: ubuntu-latest
+
+    strategy:
+      max-parallel: 10
+      matrix:
+        job_id: [1, 2]
+
+    steps:
+      - name: Start Testing
+        run: |
+          echo "Automated Test ${{ matrix.job_id }} started"
+          date -u
+
+      - name: Simulate Testing
+        run: sleep 60
+
+      - name: Complete Testing
+        run: |
+          echo "Automated Test ${{ matrix.job_id }} completed"
+          date -u
+
+  # JOB 3: SECURITY SCAN
+  security-scan:
+    if: >-
+      (github.event_name == 'schedule' &&
+       github.event.schedule == '40 11 * * 1-5') ||
+      (github.event_name == 'workflow_dispatch' &&
+       (inputs.workload == 'all' || inputs.workload == 'security'))
 
     runs-on: ubuntu-latest
 
     steps:
-      - name: Start Pipeline
-        run: echo "Pipeline ${{ matrix.job_id }} started"
+      - name: Start Security Scan
+        run: |
+          echo "Security scan started"
+          date -u
 
-      - name: Simulate Workload
+      - name: Simulate Security Scan
         run: sleep 60
 
-      - name: Complete Pipeline
-        run: echo "Pipeline ${{ matrix.job_id }} completed"
+      - name: Complete Security Scan
+        run: |
+          echo "Security scan completed"
+          date -u
