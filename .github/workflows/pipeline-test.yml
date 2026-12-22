@@ -1,0 +1,13 @@
+name:  CI Pipeline Performance Test
+on:
+  workflow_dispatch:
+jobs:
+  performance-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Strat the pipeline
+        run: echo "pipeline started"
+      - name: Simulate Pipeline Workload
+        run: sleep 60
+      - name: end pipeline
+        run: echo "pipeline ended"
